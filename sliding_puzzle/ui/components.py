@@ -75,6 +75,136 @@ class UIButton:
             self.is_hovered = self.rect.collidepoint(mouse_pos)
 
 
+class SolverInfoPanel:
+    def __init__(self):
+        self.is_visible = False
+        self.solver_data = None
+        self.close_button = None
+    
+    def show(self, solver_result):
+        self.is_visible = True
+        self.solver_data = solver_result
+        
+        panel_x = (WINDOW_WIDTH - PANEL_WIDTH) // 2
+        panel_y = (WINDOW_HEIGHT - PANEL_HEIGHT) // 2
+        button_width = 100
+        button_height = 35
+        button_x = panel_x + (PANEL_WIDTH - button_width) // 2
+        button_y = panel_y + PANEL_HEIGHT - button_height - 15
+        
+        self.close_button = UIButton(button_x, button_y, button_width, button_height, "Close", 18)
+    
+    def hide(self):
+        self.is_visible = False
+        self.solver_data = None
+    
+    def render(self, surface):
+        if not self.is_visible or not self.solver_data:
+            return
+        
+        panel_x = (WINDOW_WIDTH - PANEL_WIDTH) // 2
+        panel_y = (WINDOW_HEIGHT - PANEL_HEIGHT) // 2
+        
+        overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 128))
+        surface.blit(overlay, (0, 0))
+        
+        panel_rect = pygame.Rect(panel_x, panel_y, PANEL_WIDTH, PANEL_HEIGHT)
+        pygame.draw.rect(surface, COLOR_PANEL_BG, panel_rect)
+        pygame.draw.rect(surface, COLOR_PANEL_BORDER, panel_rect, 3)
+        
+        solver_type = self.solver_data.get('solver_type', 'Unknown')
+        optimality = self.solver_data.get('optimality', 'unknown')
+        
+        title_font = pygame.font.SysFont(FONT_NAME, 28, bold=True)
+        
+        if optimality == 'optimal':
+            title_text = f"{solver_type} SOLUTION FOUND! ✓"
+            title_color = COLOR_OPTIMAL
+        else:
+            title_text = f"{solver_type} SOLUTION FOUND!"
+            title_color = COLOR_PANEL_TITLE
+        
+        title_surface = title_font.render(title_text, True, title_color)
+        title_rect = title_surface.get_rect(center=(panel_x + PANEL_WIDTH // 2, panel_y + 35))
+        surface.blit(title_surface, title_rect)
+        
+        metrics_font = pygame.font.SysFont(FONT_NAME, PANEL_TEXT_SIZE)
+        bold_font = pygame.font.SysFont(FONT_NAME, PANEL_TEXT_SIZE, bold=True)
+        
+        content_x = panel_x + PANEL_PADDING
+        content_y = panel_y + 70
+        
+        metrics_bg_rect = pygame.Rect(content_x, content_y, PANEL_WIDTH - 2 * PANEL_PADDING, 240)
+        pygame.draw.rect(surface, (255, 255, 255), metrics_bg_rect)
+        pygame.draw.rect(surface, (200, 200, 200), metrics_bg_rect, 1)
+        
+        y_offset = content_y + 15
+        line_height = 25
+        
+        metrics_title = bold_font.render("Metrics:", True, COLOR_PANEL_TEXT)
+        surface.blit(metrics_title, (content_x + 15, y_offset))
+        y_offset += line_height + 5
+        
+        time_taken = self.solver_data.get('time_taken', 0)
+        time_text = metrics_font.render(f"  ├─ Time Taken:      {time_taken:.3f} seconds", True, COLOR_PANEL_TEXT)
+        surface.blit(time_text, (content_x + 15, y_offset))
+        y_offset += line_height
+        
+        steps = self.solver_data.get('steps', 0)
+        steps_text = metrics_font.render(f"  ├─ Steps:           {steps} moves", True, COLOR_PANEL_TEXT)
+        surface.blit(steps_text, (content_x + 15, y_offset))
+        y_offset += line_height
+        
+        nodes = self.solver_data.get('nodes_explored', 0)
+        nodes_text = metrics_font.render(f"  ├─ Nodes Explored:  {nodes:,}", True, COLOR_PANEL_TEXT)
+        surface.blit(nodes_text, (content_x + 15, y_offset))
+        y_offset += line_height
+        
+        memory = self.solver_data.get('memory_used', '0.0 MB')
+        memory_text = metrics_font.render(f"  ├─ Memory Used:     {memory}", True, COLOR_PANEL_TEXT)
+        surface.blit(memory_text, (content_x + 15, y_offset))
+        y_offset += line_height
+        
+        if optimality == 'optimal':
+            optimal_text = metrics_font.render(f"  └─ Optimality:      ✓ OPTIMAL", True, COLOR_OPTIMAL)
+        else:
+            optimal_text = metrics_font.render(f"  └─ Optimality:      ✗ Non-optimal", True, COLOR_NON_OPTIMAL)
+        surface.blit(optimal_text, (content_x + 15, y_offset))
+        y_offset += line_height + 10
+        
+        path_title = bold_font.render("Solution Path:", True, COLOR_PANEL_TEXT)
+        surface.blit(path_title, (content_x + 15, y_offset))
+        y_offset += line_height
+        
+        moves = self.solver_data.get('moves', [])
+        if moves:
+            path_str = ' → '.join(moves)
+            if len(path_str) > 50:
+                path_str = path_str[:50] + '...'
+        else:
+            path_str = "Already solved"
+        
+        path_text = metrics_font.render(f"  {path_str}", True, COLOR_PANEL_TEXT)
+        surface.blit(path_text, (content_x + 15, y_offset))
+        
+        if self.close_button:
+            self.close_button.render(surface)
+    
+    def handle_click(self, mouse_pos):
+        if not self.is_visible or not self.close_button:
+            return False
+        
+        if self.close_button.is_clicked(mouse_pos):
+            self.hide()
+            return True
+        return False
+    
+    def update_hover(self, mouse_pos):
+        if self.is_visible and self.close_button:
+            self.close_button.update_hover(mouse_pos)
+
+
 class GameUI:
     def __init__(self, window_width, window_height):
         self.window_width = window_width
