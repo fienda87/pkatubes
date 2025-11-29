@@ -49,9 +49,13 @@ class UIButton:
         self.text = text
         self.font = pygame.font.SysFont(FONT_NAME, font_size)
         self.is_hovered = False
+        self.is_disabled = False
     
     def render(self, screen):
-        color = COLOR_BUTTON_HOVER if self.is_hovered else COLOR_BUTTON
+        if self.is_disabled:
+            color = COLOR_BUTTON_DISABLED
+        else:
+            color = COLOR_BUTTON_HOVER if self.is_hovered else COLOR_BUTTON
         pygame.draw.rect(screen, color, self.rect)
         pygame.draw.rect(screen, COLOR_UI_TEXT, self.rect, 2)
         
@@ -60,10 +64,15 @@ class UIButton:
         screen.blit(text_surface, text_rect)
     
     def is_clicked(self, mouse_pos):
+        if self.is_disabled:
+            return False
         return self.rect.collidepoint(mouse_pos)
     
     def update_hover(self, mouse_pos):
-        self.is_hovered = self.rect.collidepoint(mouse_pos)
+        if self.is_disabled:
+            self.is_hovered = False
+        else:
+            self.is_hovered = self.rect.collidepoint(mouse_pos)
 
 
 class GameUI:
@@ -107,3 +116,11 @@ class GameUI:
         pygame.draw.rect(screen, (0, 200, 0), bg_rect, 3)
         
         screen.blit(text_surface, text_rect)
+    
+    def draw_keyboard_legend(self, screen, controls):
+        y_offset = self.window_height - 120
+        small_font = pygame.font.SysFont(FONT_NAME, 12)
+        
+        for i, control in enumerate(controls):
+            text_surface = small_font.render(control, True, COLOR_UI_TEXT)
+            screen.blit(text_surface, (20, y_offset + i * 18))
