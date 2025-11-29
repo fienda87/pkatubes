@@ -24,12 +24,10 @@ FONT_SIZE_TITLE = 48
 FONT_SIZE_BUTTON = 20
 
 GOAL_3x3 = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-GOAL_4x4 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 0]]
 
 TEST_EASY_3x3 = [[1, 2, 3], [4, 5, 6], [7, 0, 8]]
 TEST_MEDIUM_3x3 = [[2, 0, 3], [1, 5, 6], [4, 7, 8]]
 TEST_HARD_3x3 = [[8, 7, 6], [5, 4, 3], [2, 1, 0]]
-TEST_EXPERT_4x4 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 15, 14, 0]]
 
 LEVELS = {
     'easy': {
@@ -37,28 +35,31 @@ LEVELS = {
         'goal': [[1, 2, 3], [4, 5, 6], [7, 8, 0]],
         'grid_size': 3,
         'name': 'Easy',
-        'description': '3x3 Grid, ~2 steps'
+        'description': '3x3, ~2 steps',
+        'type': 'preset'
     },
     'medium': {
         'board': [[2, 0, 3], [1, 5, 6], [4, 7, 8]],
         'goal': [[1, 2, 3], [4, 5, 6], [7, 8, 0]],
         'grid_size': 3,
         'name': 'Medium',
-        'description': '3x3 Grid, ~12 steps'
+        'description': '3x3, ~12 steps',
+        'type': 'preset'
     },
     'hard': {
-        'board': [[8, 7, 6], [5, 4, 3], [2, 1, 0]],
+        'board': [[6, 4, 7], [8, 5, 0], [3, 2, 1]],
         'goal': [[1, 2, 3], [4, 5, 6], [7, 8, 0]],
         'grid_size': 3,
         'name': 'Hard',
-        'description': '3x3 Grid, ~30 steps'
+        'description': '3x3, ~30 steps',
+        'type': 'preset'
     },
-    'expert': {
-        'board': [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 15, 14, 0]],
-        'goal': [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 0]],
-        'grid_size': 4,
-        'name': 'Expert',
-        'description': '4x4 Grid, 5+ steps'
+    'random_3x3': {
+        'goal': [[1, 2, 3], [4, 5, 6], [7, 8, 0]],
+        'grid_size': 3,
+        'name': 'Random',
+        'description': '3x3, Variable steps',
+        'type': 'random'
     }
 }
 
