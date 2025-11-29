@@ -3,6 +3,7 @@ import sys
 from game.puzzle_game import PuzzleGame
 from game.puzzle_solver import solve_bfs, solve_dfs
 from ui.screens import GameScreen, MenuScreen
+from ui.components import SolverInfoPanel
 from utils.constants import *
 
 
@@ -40,6 +41,7 @@ def main():
     menu_screen = MenuScreen(WINDOW_WIDTH, WINDOW_HEIGHT)
     game = None
     game_screen = None
+    solver_info_panel = SolverInfoPanel()
     
     running = True
     
@@ -51,12 +53,19 @@ def main():
         elif game_state == "GAME" and game_screen:
             game_screen.update_hover(mouse_pos)
         
+        if solver_info_panel.is_visible:
+            solver_info_panel.update_hover(mouse_pos)
+        
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
+                    if solver_info_panel.is_visible:
+                        solver_info_panel.handle_click(mouse_pos)
+                        continue
+                    
                     if game_state == "MENU":
                         difficulty = menu_screen.handle_click(mouse_pos)
                         if difficulty:
@@ -81,14 +90,18 @@ def main():
                             print("[SOLVER] Running BFS solver...")
                             result = solve_bfs(game.current_board, game.goal_board)
                             
-                            if result:
-                                print(f"[SOLVER] BFS Solution Found!")
-                                print(f"[SOLVER] Steps: {result['steps']}")
-                                print(f"[SOLVER] Time: {result['time_taken']:.3f}s")
-                                print(f"[SOLVER] Nodes Explored: {result['nodes_explored']}")
+                            if result and result.get('success'):
+                                print(f"\n{result['solver_type']} SOLUTION FOUND!")
+                                print(f"- Time: {result['time_taken']:.3f}s")
+                                print(f"- Steps: {result['steps']} moves")
+                                print(f"- Nodes Explored: {result['nodes_explored']:,}")
+                                print(f"- Memory Used: {result['memory_used']}")
+                                print(f"- Path: {' → '.join(result['moves']) if result['moves'] else 'Already solved'}")
+                                print(f"- Optimality: {'OPTIMAL' if result['optimality'] == 'optimal' else 'Non-optimal'}\n")
                                 
                                 game_screen.set_solver_result(result, "BFS")
                                 animate_solution(game, screen, game_screen, result['solution_path'], "BFS")
+                                solver_info_panel.show(result)
                             else:
                                 print("[SOLVER] No solution found!")
                         
@@ -96,14 +109,18 @@ def main():
                             print("[SOLVER] Running DFS solver...")
                             result = solve_dfs(game.current_board, game.goal_board)
                             
-                            if result:
-                                print(f"[SOLVER] DFS Solution Found!")
-                                print(f"[SOLVER] Steps: {result['steps']}")
-                                print(f"[SOLVER] Time: {result['time_taken']:.3f}s")
-                                print(f"[SOLVER] Nodes Explored: {result['nodes_explored']}")
+                            if result and result.get('success'):
+                                print(f"\n{result['solver_type']} SOLUTION FOUND!")
+                                print(f"- Time: {result['time_taken']:.3f}s")
+                                print(f"- Steps: {result['steps']} moves")
+                                print(f"- Nodes Explored: {result['nodes_explored']:,}")
+                                print(f"- Memory Used: {result['memory_used']}")
+                                print(f"- Path: {' → '.join(result['moves']) if result['moves'] else 'Already solved'}")
+                                print(f"- Optimality: {'OPTIMAL' if result['optimality'] == 'optimal' else 'Non-optimal'}\n")
                                 
                                 game_screen.set_solver_result(result, "DFS")
                                 animate_solution(game, screen, game_screen, result['solution_path'], "DFS")
+                                solver_info_panel.show(result)
                             else:
                                 print("[SOLVER] No solution found!")
                         
@@ -150,28 +167,36 @@ def main():
                         print("[SOLVER] Running BFS solver...")
                         result = solve_bfs(game.current_board, game.goal_board)
                         
-                        if result:
-                            print(f"[SOLVER] BFS Solution Found!")
-                            print(f"[SOLVER] Steps: {result['steps']}")
-                            print(f"[SOLVER] Time: {result['time_taken']:.3f}s")
-                            print(f"[SOLVER] Nodes Explored: {result['nodes_explored']}")
+                        if result and result.get('success'):
+                            print(f"\n{result['solver_type']} SOLUTION FOUND!")
+                            print(f"- Time: {result['time_taken']:.3f}s")
+                            print(f"- Steps: {result['steps']} moves")
+                            print(f"- Nodes Explored: {result['nodes_explored']:,}")
+                            print(f"- Memory Used: {result['memory_used']}")
+                            print(f"- Path: {' → '.join(result['moves']) if result['moves'] else 'Already solved'}")
+                            print(f"- Optimality: {'OPTIMAL' if result['optimality'] == 'optimal' else 'Non-optimal'}\n")
                             
                             game_screen.set_solver_result(result, "BFS")
                             animate_solution(game, screen, game_screen, result['solution_path'], "BFS")
+                            solver_info_panel.show(result)
                         else:
                             print("[SOLVER] No solution found!")
                     elif event.key == pygame.K_s:
                         print("[SOLVER] Running DFS solver...")
                         result = solve_dfs(game.current_board, game.goal_board)
                         
-                        if result:
-                            print(f"[SOLVER] DFS Solution Found!")
-                            print(f"[SOLVER] Steps: {result['steps']}")
-                            print(f"[SOLVER] Time: {result['time_taken']:.3f}s")
-                            print(f"[SOLVER] Nodes Explored: {result['nodes_explored']}")
+                        if result and result.get('success'):
+                            print(f"\n{result['solver_type']} SOLUTION FOUND!")
+                            print(f"- Time: {result['time_taken']:.3f}s")
+                            print(f"- Steps: {result['steps']} moves")
+                            print(f"- Nodes Explored: {result['nodes_explored']:,}")
+                            print(f"- Memory Used: {result['memory_used']}")
+                            print(f"- Path: {' → '.join(result['moves']) if result['moves'] else 'Already solved'}")
+                            print(f"- Optimality: {'OPTIMAL' if result['optimality'] == 'optimal' else 'Non-optimal'}\n")
                             
                             game_screen.set_solver_result(result, "DFS")
                             animate_solution(game, screen, game_screen, result['solution_path'], "DFS")
+                            solver_info_panel.show(result)
                         else:
                             print("[SOLVER] No solution found!")
         
@@ -179,6 +204,8 @@ def main():
             menu_screen.render(screen)
         elif game_state == "GAME" and game and game_screen:
             game_screen.render(screen, game)
+        
+        solver_info_panel.render(screen)
         
         pygame.display.flip()
         clock.tick(FPS)
