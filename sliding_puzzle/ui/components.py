@@ -124,3 +124,76 @@ class GameUI:
         for i, control in enumerate(controls):
             text_surface = small_font.render(control, True, COLOR_UI_TEXT)
             screen.blit(text_surface, (20, y_offset + i * 18))
+
+
+class Modal:
+    def __init__(self, window_width, window_height):
+        self.window_width = window_width
+        self.window_height = window_height
+        self.title_font = pygame.font.SysFont(FONT_NAME, 24, bold=True)
+        self.body_font = pygame.font.SysFont(FONT_NAME, 16)
+        self.button = None
+        self.is_visible = False
+        self.title = ""
+        self.messages = []
+    
+    def show(self, title, messages):
+        self.title = title
+        self.messages = messages if isinstance(messages, list) else [messages]
+        self.is_visible = True
+        
+        modal_width = 400
+        modal_height = 200
+        modal_x = (self.window_width - modal_width) // 2
+        modal_y = (self.window_height - modal_height) // 2
+        
+        button_width = 100
+        button_height = 40
+        button_x = (self.window_width - button_width) // 2
+        button_y = modal_y + modal_height - button_height - 20
+        
+        self.button = UIButton(button_x, button_y, button_width, button_height, "OK", FONT_SIZE_BUTTON)
+    
+    def hide(self):
+        self.is_visible = False
+    
+    def render(self, screen):
+        if not self.is_visible:
+            return
+        
+        overlay = pygame.Surface((self.window_width, self.window_height))
+        overlay.set_alpha(128)
+        overlay.fill((0, 0, 0))
+        screen.blit(overlay, (0, 0))
+        
+        modal_width = 400
+        modal_height = 200
+        modal_x = (self.window_width - modal_width) // 2
+        modal_y = (self.window_height - modal_height) // 2
+        
+        pygame.draw.rect(screen, (255, 255, 255), (modal_x, modal_y, modal_width, modal_height))
+        pygame.draw.rect(screen, (200, 0, 0), (modal_x, modal_y, modal_width, modal_height), 3)
+        
+        title_surface = self.title_font.render(self.title, True, (200, 0, 0))
+        title_rect = title_surface.get_rect(center=(self.window_width // 2, modal_y + 30))
+        screen.blit(title_surface, title_rect)
+        
+        y_offset = modal_y + 70
+        for message in self.messages:
+            message_surface = self.body_font.render(message, True, COLOR_UI_TEXT)
+            message_rect = message_surface.get_rect(center=(self.window_width // 2, y_offset))
+            screen.blit(message_surface, message_rect)
+            y_offset += 25
+        
+        if self.button:
+            self.button.render(screen)
+    
+    def handle_click(self, mouse_pos):
+        if self.is_visible and self.button and self.button.is_clicked(mouse_pos):
+            self.hide()
+            return True
+        return False
+    
+    def update_hover(self, mouse_pos):
+        if self.is_visible and self.button:
+            self.button.update_hover(mouse_pos)

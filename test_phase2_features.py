@@ -13,16 +13,21 @@ def test_menu_levels():
     print("Testing Menu Levels Configuration")
     print("=" * 60)
     
-    required_levels = ['easy', 'medium', 'hard', 'expert']
+    required_levels = ['easy', 'medium', 'hard', 'random_3x3']
     for level in required_levels:
         assert level in LEVELS, f"Level '{level}' not found in LEVELS"
         level_data = LEVELS[level]
-        assert 'board' in level_data, f"Level '{level}' missing 'board' key"
+        if level != 'random_3x3':
+            assert 'board' in level_data, f"Level '{level}' missing 'board' key"
         assert 'goal' in level_data, f"Level '{level}' missing 'goal' key"
         assert 'grid_size' in level_data, f"Level '{level}' missing 'grid_size' key"
         assert 'name' in level_data, f"Level '{level}' missing 'name' key"
         assert 'description' in level_data, f"Level '{level}' missing 'description' key"
         print(f"✓ {level_data['name']}: {level_data['description']}")
+    
+    # Verify expert (4x4) is removed
+    assert 'expert' not in LEVELS, "Level 'expert' (4x4) should be removed in Phase 2"
+    print("✓ Expert (4x4) level correctly removed")
     
     print("\n✓ All menu levels configured correctly\n")
 

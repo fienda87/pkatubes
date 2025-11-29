@@ -1,5 +1,5 @@
 import pygame
-from .components import GameBoard, UIButton, GameUI
+from .components import GameBoard, UIButton, GameUI, Modal
 from utils.constants import *
 
 
@@ -22,8 +22,8 @@ class MenuScreen:
                              button_width, button_height, "MEDIUM - 3x3, ~12 steps", FONT_SIZE_BUTTON),
             'hard': UIButton(center_x, start_y + 2 * (button_height + button_spacing), 
                            button_width, button_height, "HARD - 3x3, ~30 steps", FONT_SIZE_BUTTON),
-            'expert': UIButton(center_x, start_y + 3 * (button_height + button_spacing), 
-                             button_width, button_height, "EXPERT - 4x4, 5+ steps", FONT_SIZE_BUTTON)
+            'random_3x3': UIButton(center_x, start_y + 3 * (button_height + button_spacing), 
+                             button_width, button_height, "RANDOM - 3x3, Variable", FONT_SIZE_BUTTON)
         }
         
         self.title_font = pygame.font.SysFont(FONT_NAME, FONT_SIZE_TITLE, bold=True)
@@ -98,6 +98,8 @@ class GameScreen:
         
         self.solver_result = None
         self.solver_type = None
+        
+        self.modal = Modal(window_width, window_height)
     
     def render(self, screen, game):
         screen.fill(COLOR_BACKGROUND)
@@ -116,8 +118,15 @@ class GameScreen:
         
         if game.is_solved():
             self.ui.draw_win_message(screen)
+        
+        self.modal.render(screen)
     
     def handle_click(self, mouse_pos, game):
+        if self.modal.is_visible:
+            if self.modal.handle_click(mouse_pos):
+                return (None, None)
+            return (None, None)
+        
         tile = self.board.get_tile_at_pos(mouse_pos[0], mouse_pos[1])
         if tile:
             return ('tile_click', tile)
@@ -140,8 +149,11 @@ class GameScreen:
         return (None, None)
     
     def update_hover(self, mouse_pos):
-        for button in self.buttons:
-            button.update_hover(mouse_pos)
+        if self.modal.is_visible:
+            self.modal.update_hover(mouse_pos)
+        else:
+            for button in self.buttons:
+                button.update_hover(mouse_pos)
     
     def set_solver_result(self, result, solver_type):
         self.solver_result = result
@@ -150,3 +162,11 @@ class GameScreen:
     def clear_solver_result(self):
         self.solver_result = None
         self.solver_type = None
+    
+    def show_unsolvable_alert(self):
+        self.modal.show("UNSOLVABLE PUZZLE", [
+            "This puzzle configuration is",
+            "mathematically unsolvable!",
+            "",
+            "Try a different puzzle or reset."
+        ])
